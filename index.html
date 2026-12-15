@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICH WONDERZ — Espace de jeu</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{
+ color-scheme:light;
+ --paper:#f0edcf;
+ --ink:#20251c;
+ --muted:#6d705c;
+ --forest:#344b38;
+ --forest-dark:#203329;
+ --moss:#81905b;
+ --orange:#c85e3e;
+ --cream:#f8f5df;
+}
+*{box-sizing:border-box}
+body{
+ position:relative;isolation:isolate;
+ margin:0;min-height:100vh;padding:28px 20px 48px;
+ color:var(--ink);font:16px/1.5 'DM Sans',Arial,sans-serif;
+ background:var(--paper);
+ background-image:radial-gradient(#5b62451c .7px,transparent .8px);
+ background-size:4px 4px;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.48'/%3E%3C/svg%3E");
+ mix-blend-mode:multiply;
+}
+main{width:min(1120px,100%);margin:0 auto}
+header{text-align:center;margin:0 auto 34px;padding:8px 10px 0}
+.eyebrow{color:var(--orange);letter-spacing:.2em;font:700 .68rem/1.4 'DM Sans',sans-serif;text-transform:uppercase}
+h1{margin:8px 0 3px;font:700 clamp(2.8rem,8vw,5rem)/1 'UnifrakturCook','Old English Text MT',fantasy;letter-spacing:.01em;color:var(--ink)}
+header p{margin:10px 0 0;color:var(--muted);font:italic 1rem Georgia,serif}
+.panel{padding:18px 0;background:transparent;border:0;border-radius:0;margin:20px 0;box-shadow:none}
+.panel:before{display:none}
+h2{font:700 1.65rem/1.1 'UnifrakturCook','Old English Text MT',fantasy;margin:0 0 15px;color:var(--forest);letter-spacing:0}
+h3{font:700 1.25rem/1.15 'UnifrakturCook','Old English Text MT',fantasy;margin:0;color:var(--forest)}
+button,input,select{font:inherit}
+button{
+ border:0;border-radius:7px;padding:13px 19px;background:var(--forest);color:var(--cream);
+ font:700 .78rem 'DM Sans',sans-serif;cursor:pointer;letter-spacing:.07em;text-transform:uppercase;
+ transition:background .15s ease,transform .15s ease;
+}
+button:hover{background:var(--forest-dark);transform:translateY(-1px)}
+button.secondary{background:transparent;color:var(--forest);padding:9px 5px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+button.secondary:hover{background:transparent;color:var(--orange);transform:none}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+input,select{width:100%;padding:11px 2px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid #9c9e7d;border-radius:7px;font:500 1rem 'DM Sans',sans-serif}
+label{display:block;color:var(--muted);font:700 .72rem 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.form-row{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;max-width:560px}
+.name-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin:22px 0;max-width:760px}
+.hidden{display:none!important}
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.action-button{
+ flex:1;min-width:220px;min-height:118px;padding:18px 22px;
+ background:var(--forest);color:var(--cream);border:0;border-radius:14px;
+ text-align:left;box-shadow:none;
+}
+.action-button:hover{background:var(--forest-dark)}
+.action-button strong{display:block;font:700 1.35rem/1.1 'DM Sans',Arial,sans-serif;color:var(--cream);margin-bottom:9px;letter-spacing:.045em;text-transform:uppercase}
+.action-button span{font:500 .78rem/1.4 'DM Sans',sans-serif;color:#d9dfc6;text-transform:none;letter-spacing:.01em}
+.playerbar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.current-player{font:700 1.8rem/1.05 'UnifrakturCook','Old English Text MT',fantasy;color:var(--forest)}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.pill{padding:4px 0;margin-right:12px;border:0;border-radius:0;color:var(--muted);font:600 .72rem 'DM Sans',sans-serif;background:transparent}
+.pill.active{color:var(--orange);background:transparent;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.game-space{padding:0;margin:24px 0 0}
+.game-title{text-align:center;font:700 clamp(1.35rem,3.8vw,1.8rem)/1.1 'DM Sans',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 28px;color:var(--forest)}
+.players-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 34px}
+.player-slot{text-align:center;min-width:0}
+.player-name{font:700 clamp(1.35rem,3vw,1.8rem)/1.1 'UnifrakturCook','Old English Text MT',fantasy;margin:0 0 13px;color:var(--ink);overflow-wrap:anywhere}
+.event-tile{
+ min-height:156px;width:min(100%,320px);margin:0 auto;display:flex;align-items:center;justify-content:center;
+ padding:22px;border:0;border-radius:12px;background:var(--orange);color:#fff4d9;
+ background-image:radial-gradient(#381e1828 .7px,transparent .8px);background-size:4px 4px;
+ font:700 clamp(1.2rem,2.7vw,1.6rem)/1.2 Georgia,serif;overflow-wrap:anywhere;box-shadow:none;
+}
+.event-tile.empty{background:rgba(52,75,56,.07);color:#8b8d75;font:italic 1rem Georgia,serif}
+.event-tile.defense{background-color:var(--moss);background-image:radial-gradient(#15281925 .7px,transparent .8px);color:#fffbe6}
+.event-tile.attack{background-color:var(--orange)}
+.event-owner{font:700 .68rem 'DM Sans',sans-serif;color:var(--ink);margin-top:9px;letter-spacing:.07em;text-transform:uppercase}
+.empty-owner{color:var(--muted)}
+.track-panel{margin:34px 0 28px;padding:20px 0;background:transparent;border:0;box-shadow:none;text-align:center}
+.track-title{font:700 clamp(1.35rem,3.8vw,1.8rem)/1.1 'DM Sans',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 15px;color:var(--forest)}
+.track-head{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font:700 .72rem 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.round-number{font:700 2rem Georgia,serif;color:var(--orange);font-variant-numeric:tabular-nums}
+.track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:15px auto;max-width:780px}
+.tick{height:8px;background:#d1cfad;border:0;border-radius:0}
+.tick.done{background:var(--moss)}
+.tick.current{background:var(--orange)}
+.small-controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:13px}
+.small-controls button{padding:7px 3px;font-size:.68rem}
+.note{font: .78rem 'DM Sans',sans-serif;color:var(--muted);margin:8px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.draw-card{min-height:175px;padding:18px 17px;background:rgba(248,245,223,.52);border:0;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:none}
+.draw-card .type{font:700 .66rem 'DM Sans',sans-serif;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.draw-card h3{font:700 1.15rem/1.25 'DM Sans',Arial,sans-serif;letter-spacing:-.02em;margin:18px 0;color:var(--ink)}
+.draw-card.attack{border-top:3px solid var(--orange)}
+.draw-card.défense{border-top:3px solid var(--moss)}
+.draw-card button{width:100%;padding:10px;font-size:.72rem}
+.status{text-align:center;color:var(--muted);font: .78rem 'DM Sans',sans-serif;margin:10px 0 0}
+.placeholder{padding:20px;text-align:center;color:var(--muted);background:rgba(52,75,56,.06);border:0;border-radius:0}
+
+/* Encadrements médiévaux inspirés de la référence : traits d'encre et volutes aux angles */
+.medieval-frame{position:relative;isolation:isolate}
+.medieval-frame:after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%2320251c' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 3H282 M3 18V162 M297 18V162 M18 177H282'/%3E%3Cpath d='M18 3Q4 3 4 18 M282 3Q296 3 296 18 M4 162Q4 177 18 177 M296 162Q296 177 282 177'/%3E%3Cpath d='M5 34Q8 8 34 5Q17 16 24 28Q33 14 42 13Q34 25 43 31Q25 30 18 45Q18 29 5 34Z M295 34Q292 8 266 5Q283 16 276 28Q267 14 258 13Q266 25 257 31Q275 30 282 45Q282 29 295 34Z'/%3E%3Cpath d='M5 146Q8 172 34 175Q17 164 24 152Q33 166 42 167Q34 155 43 149Q25 150 18 135Q18 151 5 146Z M295 146Q292 172 266 175Q283 164 276 152Q267 166 258 167Q266 155 257 149Q275 150 282 135Q282 151 295 146Z'/%3E%3Cpath d='M7 55Q25 47 28 62Q29 73 17 75Q8 74 11 65Q14 58 21 63 M293 55Q275 47 272 62Q271 73 283 75Q292 74 289 65Q286 58 279 63 M7 125Q25 133 28 118Q29 107 17 105Q8 106 11 115Q14 122 21 117 M293 125Q275 133 272 118Q271 107 283 105Q292 106 289 115Q286 122 279 117'/%3E%3Cpath d='M18 3Q36 9 44 24Q49 36 37 40Q26 42 25 32Q24 23 34 23 M282 3Q264 9 256 24Q251 36 263 40Q274 42 275 32Q276 23 266 23 M18 177Q36 171 44 156Q49 144 37 140Q26 138 25 148Q24 157 34 157 M282 177Q264 171 256 156Q251 144 263 140Q274 138 275 148Q276 157 266 157'/%3E%3C/g%3E%3Cg fill='%23c85e3e' stroke='%2320251c' stroke-width='1'%3E%3Cpath d='M150 1l4 5-4 5-4-5z M150 169l4 5-4 5-4-5z'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:100% 100%;background-repeat:no-repeat;
+}
+.action-button.medieval-frame:after{inset:0;opacity:.95}
+.event-tile.medieval-frame:after{inset:0}
+.draw-card.medieval-frame:after{inset:0}
+.player-slot .event-tile{padding:28px 30px}
+.draw-card{padding:25px 24px}
+.action-button{padding:24px 30px}
+
+@media(max-width:650px){
+ body{padding:18px 14px 32px}
+ .panel{padding:14px 0}
+ .players-grid{gap:26px 12px}
+ .event-tile{min-height:135px;padding:14px}
+ .cards{grid-template-columns:1fr}
+ .form-row,.name-fields{grid-template-columns:1fr}
+ .action-button{min-width:100%;min-height:96px}
+}
+
+
+/* Liserés médiévaux discrets en tête et en pied de page */
+.page-ornament{
+ width:min(1120px,100%);height:22px;margin:0 auto 16px;display:block;
+ color:var(--forest);opacity:.82;
+}
+.page-ornament.bottom{margin:28px auto 0;transform:rotate(180deg)}
+.page-ornament svg{display:block;width:100%;height:100%;overflow:visible}
+.page-ornament .rule{stroke:currentColor;stroke-width:1;fill:none}
+.page-ornament .motif{fill:var(--orange);stroke:var(--forest);stroke-width:.7}
+.page-ornament .leaf{fill:var(--moss);stroke:var(--forest);stroke-width:.6}
+@media(max-width:650px){.page-ornament{height:16px;margin-bottom:12px}.page-ornament.bottom{margin-top:22px}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="page-ornament" aria-hidden="true">
+ <svg viewBox="0 0 1000 24" preserveAspectRatio="none">
+  <path class="rule" d="M4 12 H420 M580 12 H996"/>
+  <path class="rule" d="M20 7 H390 M610 7 H980 M20 17 H390 M610 17 H980" opacity=".45"/>
+  <path class="motif" d="M500 2 L505 8 L512 12 L505 16 L500 22 L495 16 L488 12 L495 8 Z"/>
+  <circle class="motif" cx="475" cy="12" r="3"/><circle class="motif" cx="525" cy="12" r="3"/>
+  <path class="leaf" d="M445 12 C454 1 466 2 472 12 C462 20 452 20 445 12 Z"/>
+  <path class="leaf" d="M555 12 C546 1 534 2 528 12 C538 20 548 20 555 12 Z"/>
+  <path class="rule" d="M4 12 l8 -5 v10 z M996 12 l-8 -5 v10 z"/>
+ </svg>
+</div>
+
+<header><div class="eyebrow">MICH WONDERZ · CHRONIQUES D’UN MONDE</div><h1>Espace de jeu</h1><p>Un monde à bâtir. Dix manches pour marquer l’histoire.</p></header>
+
+<section id="setup" class="panel">
+ <h2>Préparer la partie</h2>
+ <div class="form-row">
+  <div><label for="playerCount">Nombre de joueurs</label><select id="playerCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+  <button id="makeNames" class="secondary">Valider</button>
+ </div>
+ <div id="nameFields" class="name-fields"></div>
+ <button id="startGame" disabled>Lancer la partie</button>
+</section>
+
+<div id="game" class="hidden">
+ <section class="panel">
+  <div class="playerbar">
+   <div><div class="eyebrow">MANCHE <span id="headerRound">1</span> · JOUEUR ACTIF</div><div id="activePlayer" class="current-player">—</div></div>
+   <div class="pill" id="turnProgress"></div>
+  </div>
+  <div id="playerPills" class="pills"></div>
+ </section>
+
+ <section class="panel">
+  <h2 style="text-align:center">Actions possibles</h2>
+  <div class="toolbar">
+   <button id="chooseDraw" class="action-button medieval-frame"><strong>Choix 1</strong><span> Piocher 3 cartes Événement</span></button>
+   <button id="chooseBuild" class="action-button medieval-frame"><strong>Choix 2</strong><span>Construire un bâtiment ou un Monument</span></button>
+  </div>
+  <section id="drawPanel" class="hidden" style="margin-top:18px">
+   <h2>Choisis une carte parmi les trois</h2>
+   <div id="drawnCards" class="cards"></div>
+   <p id="deckStatus" class="status"></p>
+  </section>
+ </section>
+
+ <section class="game-space">
+  <div class="track-panel">
+   <h2 class="track-title">BARRE DE TEMPS</h2>
+   <div class="track-head"><span>Manche</span><span class="round-number" id="roundDisplay">1</span><span>/ 10</span></div>
+   <div class="track" id="roundTrack"></div>
+   <p id="timeMessage" class="note"></p>
+   <div class="small-controls">
+    <button class="secondary" id="queueMinus">−1 Temps</button>
+    <button class="secondary" id="queuePlus">+1 Temps</button>
+    <button class="secondary" id="resetGame">Recommencer</button>
+   </div>
+   <p id="pendingMessage" class="note"></p>
+  </div>
+  <h2 class="game-title">LE CONSEIL DES FACTIONS</h2>
+  <div id="playersGrid" class="players-grid"></div>
+ </section>
+</div>
+<div class="page-ornament bottom" aria-hidden="true">
+ <svg viewBox="0 0 1000 24" preserveAspectRatio="none">
+  <path class="rule" d="M4 12 H420 M580 12 H996"/>
+  <path class="rule" d="M20 7 H390 M610 7 H980 M20 17 H390 M610 17 H980" opacity=".45"/>
+  <path class="motif" d="M500 2 L505 8 L512 12 L505 16 L500 22 L495 16 L488 12 L495 8 Z"/>
+  <circle class="motif" cx="475" cy="12" r="3"/><circle class="motif" cx="525" cy="12" r="3"/>
+  <path class="leaf" d="M445 12 C454 1 466 2 472 12 C462 20 452 20 445 12 Z"/>
+  <path class="leaf" d="M555 12 C546 1 534 2 528 12 C538 20 548 20 555 12 Z"/>
+  <path class="rule" d="M4 12 l8 -5 v10 z M996 12 l-8 -5 v10 z"/>
+ </svg>
+</div>
+</main>
+
+<script>
+const originalDeck=[
+ ...Array(10).fill({type:"Attaque",text:"−1 PV bâtiment"}),
+ ...Array(5).fill({type:"Attaque",text:"−2 PV bâtiment"}),
+ ...Array(2).fill({type:"Attaque",text:"+1 de temps"}),
+ {type:"Attaque",text:"−1 de temps"},
+ ...Array(3).fill({type:"Attaque",text:"Annuler un bâtiment adverse pour un tour"}),
+ {type:"Attaque",text:"Annuler un Monument adverse pour un tour"},
+ ...Array(10).fill({type:"Attaque",text:"−1 ressource au choix"}),
+ {type:"Attaque",text:"+1 ou −1 de temps"},
+ ...Array(10).fill({type:"Défense",text:"+1 PV bâtiment"}),
+ ...Array(10).fill({type:"Défense",text:"+1 Magie"}),
+ ...Array(10).fill({type:"Défense",text:"+1 Or"}),
+ ...Array(10).fill({type:"Défense",text:"+1 Matériaux"}),
+ ...Array(5).fill({type:"Défense",text:"+1 ressource au choix"}),
+ ...Array(5).fill({type:"Défense",text:"Protection pour un tour"}),
+ {type:"Défense",text:"Gambling"}
+];
+let deck=[...originalDeck],players=[],playerIndex=0,round=1,roundLimit=10,pendingTime=0,finished=false;
+const $=id=>document.getElementById(id);
+function makeNameFields(){
+ const n=Number($("playerCount").value);$("nameFields").innerHTML="";
+ for(let i=0;i<n;i++){const w=document.createElement("div"),l=document.createElement("label"),v=document.createElement("input");l.textContent=`Nom du joueur ${i+1}`;v.value=`Joueur ${i+1}`;v.maxLength=24;v.dataset.name="1";w.append(l,v);$("nameFields").append(w);}
+ $("startGame").disabled=false;
+}
+function startGame(){
+ const fields=[...$("nameFields").querySelectorAll("input")];if(!fields.length)return;
+ players=fields.map((x,i)=>({name:x.value.trim()||`Joueur ${i+1}`,event:null}));
+ deck=[...originalDeck];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;
+ $("setup").classList.add("hidden");$("game").classList.remove("hidden");render();
+}
+function renderPlayers(){
+ $("playerPills").innerHTML="";
+ players.forEach((p,i)=>{const s=document.createElement("span");s.className="pill"+(i===playerIndex?" active":"");s.textContent=p.name;$("playerPills").append(s);});
+ $("activePlayer").textContent=finished?"Partie terminée":players[playerIndex].name;
+ $("headerRound").textContent=round;$("turnProgress").textContent=finished?"Fin de partie":`Joueur ${playerIndex+1} / ${players.length}`;
+ $("playersGrid").innerHTML="";
+ players.forEach((p,i)=>{
+  const slot=document.createElement("div");slot.className="player-slot";
+  const name=document.createElement("div");name.className="player-name";name.textContent=p.name;
+  const tile=document.createElement("div");tile.className="event-tile medieval-frame"+(p.event?(p.event.type==="Attaque"?" attack":" defense"):" empty");tile.textContent=p.event?p.event.text:"Aucune carte choisie";
+  slot.append(name,tile);$("playersGrid").append(slot);
+ });
+}
+function renderTime(){
+ $("roundDisplay").textContent=round;$("roundTrack").innerHTML="";
+ for(let i=1;i<=10;i++){const t=document.createElement("div");t.className="tick"+(i<round?" done":i===round&&!finished?" current":"");$("roundTrack").append(t);}
+ $("timeMessage").textContent=finished?`Partie terminée à la fin de la manche ${round}.`:`Manche ${round} · fin prévue à la manche ${roundLimit}.`;
+ $("pendingMessage").textContent=pendingTime===0?"Aucun effet de temps en attente.":`Effet en attente : ${pendingTime>0?"+":""}${pendingTime} manche(s), appliqué à la fin de la manche.`;
+}
+function render(){renderPlayers();renderTime();$("drawPanel").classList.add("hidden");$("chooseDraw").disabled=finished;$("chooseBuild").disabled=finished;}
+function finishTurn(){
+ $("drawPanel").classList.add("hidden");
+ if(playerIndex<players.length-1){playerIndex++;renderPlayers();$("chooseDraw").disabled=false;$("chooseBuild").disabled=false;}
+ else{endRound();}
+}
+function chooseBuild(){if(finished)return;finishTurn();}
+function drawThree(){
+ if(finished)return;
+ if(deck.length<3){$("drawnCards").innerHTML='<div class="placeholder">Il reste moins de trois cartes. Réinitialisez la pioche pour continuer.</div>';$("drawPanel").classList.remove("hidden");return;}
+ const drawn=[];
+ for(let i=0;i<3;i++){const ix=Math.floor(Math.random()*deck.length);drawn.push(deck.splice(ix,1)[0]);}
+ $("drawnCards").innerHTML="";
+ drawn.forEach((card,index)=>{
+  const el=document.createElement("article");el.className=`draw-card medieval-frame ${card.type.toLowerCase()}`;
+  const type=document.createElement("div");type.className="type";type.textContent=card.type;
+  const text=document.createElement("h3");text.textContent=card.text;
+  const btn=document.createElement("button");btn.textContent="Choisir cette carte";
+  btn.addEventListener("click",()=>{
+   drawn.forEach((c,j)=>{if(j!==index)deck.push(c);});
+   players[playerIndex].event=card;
+   renderPlayers();$("drawPanel").classList.add("hidden");finishTurn();
+  });
+  el.append(type,text,btn);$("drawnCards").append(el);
+ });
+ $("deckStatus").textContent=`${deck.length} carte(s) restante(s) dans la pioche`;
+ $("drawPanel").classList.remove("hidden");
+}
+function endRound(){
+ roundLimit=Math.max(1,Math.min(10,roundLimit+pendingTime));pendingTime=0;
+ if(round>=roundLimit||round>=10){finished=true;}
+ else{round++;playerIndex=0;players.forEach(p=>p.event=null);}
+ render();
+}
+$("makeNames").addEventListener("click",makeNameFields);
+$("playerCount").addEventListener("change",makeNameFields);
+$("startGame").addEventListener("click",startGame);
+$("chooseDraw").addEventListener("click",drawThree);
+$("chooseBuild").addEventListener("click",chooseBuild);
+$("queueMinus").addEventListener("click",()=>{if(!finished){pendingTime--;renderTime();}});
+$("queuePlus").addEventListener("click",()=>{if(!finished){pendingTime++;renderTime();}});
+$("resetGame").addEventListener("click",()=>{players=[];deck=[...originalDeck];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("nameFields").innerHTML="";$("startGame").disabled=true;});
+makeNameFields();
+</script>
+</body>
+</html>
