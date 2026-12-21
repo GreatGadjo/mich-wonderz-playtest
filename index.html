@@ -174,9 +174,9 @@ label{display:block;color:var(--muted);font:700 .72rem 'DM Sans',sans-serif;lett
    <button id="chooseBuild" class="action-button"><strong>Choix 2</strong><span>Construire un bâtiment ou un Monument</span></button>
   </div>
   <div class="small-controls" style="margin-top:14px">
-   <button id="shuffleDeck" class="secondary" type="button">Mélanger la pioche</button>
+   <button id="shuffleDeck" class="secondary" type="button">Remettre toutes les cartes et mélanger</button>
   </div>
-  <p id="shuffleStatus" class="status">Mélange les cartes restantes sans relancer la partie.</p>
+  <p id="shuffleStatus" class="status">Récupère les cartes jouées, puis mélange toute la pioche.</p>
   <section id="drawPanel" class="hidden" style="margin-top:18px">
    <h2>Choisis une carte parmi les trois</h2>
    <div id="drawnCards" class="cards"></div>
@@ -229,7 +229,7 @@ const originalDeck=[
  ...Array(5).fill({type:"Défense",text:"Protection pour un tour"}),
  {type:"Défense",text:"Gambling"}
 ];
-let deck=[...originalDeck],players=[],playerIndex=0,round=1,roundLimit=10,pendingTime=0,finished=false;
+let deck=[...originalDeck],discardPile=[],currentDrawn=[],players=[],playerIndex=0,round=1,roundLimit=10,pendingTime=0,finished=false;
 const $=id=>document.getElementById(id);
 function makeNameFields(){
  const n=Number($("playerCount").value);$("nameFields").innerHTML="";
@@ -239,7 +239,7 @@ function makeNameFields(){
 function startGame(){
  const fields=[...$("nameFields").querySelectorAll("input")];if(!fields.length)return;
  players=fields.map((x,i)=>({name:x.value.trim()||`Joueur ${i+1}`,event:null}));
- deck=[...originalDeck];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;
+ deck=[...originalDeck];discardPile=[];currentDrawn=[];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;
  $("setup").classList.add("hidden");$("game").classList.remove("hidden");render();
 }
 function renderPlayers(){
@@ -268,38 +268,53 @@ function finishTurn(){
  else{endRound();}
 }
 function chooseBuild(){if(finished)return;finishTurn();}
+function shuffleCards(cards){
+ for(let i=cards.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [cards[i],cards[j]]=[cards[j],cards[i]];
+ }
+}
 function drawThree(){
  if(finished)return;
- if(deck.length<3){$("drawnCards").innerHTML='<div class="placeholder">Il reste moins de trois cartes. Réinitialisez la pioche pour continuer.</div>';$("drawPanel").classList.remove("hidden");return;}
- const drawn=[];
- for(let i=0;i<3;i++){const ix=Math.floor(Math.random()*deck.length);drawn.push(deck.splice(ix,1)[0]);}
+ if(deck.length<3 && discardPile.length){
+  deck.push(...discardPile);discardPile=[];
+  shuffleCards(deck);
+  $("shuffleStatus").textContent="Pioche épuisée : les cartes jouées ont été récupérées et mélangées automatiquement ("+deck.length+" carte(s)).";
+ }
+ if(deck.length<3){
+  $("drawnCards").innerHTML='<div class="placeholder">La pioche ne contient pas assez de cartes pour en tirer trois.</div>';
+  $("drawPanel").classList.remove("hidden");return;
+ }
+ currentDrawn=[];
+ for(let i=0;i<3;i++){const ix=Math.floor(Math.random()*deck.length);currentDrawn.push(deck.splice(ix,1)[0]);}
  $("drawnCards").innerHTML="";
- drawn.forEach((card,index)=>{
-  const el=document.createElement("article");el.className=`draw-card ${card.type.toLowerCase()}`;
+ currentDrawn.forEach((card,index)=>{
+  const el=document.createElement("article");el.className="draw-card "+card.type.toLowerCase();
   const type=document.createElement("div");type.className="type";type.textContent=card.type;
   const text=document.createElement("h3");text.textContent=card.text;
   const btn=document.createElement("button");btn.textContent="Choisir cette carte";
   btn.addEventListener("click",()=>{
-   drawn.forEach((c,j)=>{if(j!==index)deck.push(c);});
+   currentDrawn.forEach((c,j)=>{if(j!==index)deck.push(c);});
+   discardPile.push(card);
+   currentDrawn=[];
    players[playerIndex].event=card;
    renderPlayers();$("drawPanel").classList.add("hidden");finishTurn();
   });
   el.append(type,text,btn);$("drawnCards").append(el);
  });
- $("deckStatus").textContent=`${deck.length} carte(s) restante(s) dans la pioche`;
+ $("deckStatus").textContent=deck.length+" carte(s) restante(s) dans la pioche";
  $("drawPanel").classList.remove("hidden");
 }
 function shuffleDeck(){
  if(finished)return;
- for(let i=deck.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [deck[i],deck[j]]=[deck[j],deck[i]];
- }
- const message=`Pioche mélangée · ${deck.length} carte(s) restante(s). La partie continue.`;
- $("shuffleStatus").textContent=message;
- if(!$("drawPanel").classList.contains("hidden")){
-  $("deckStatus").textContent=`${deck.length} carte(s) restante(s) dans la pioche`;
- }
+ deck.push(...discardPile,...currentDrawn);
+ discardPile=[];
+ currentDrawn=[];
+ shuffleCards(deck);
+ $("drawPanel").classList.add("hidden");
+ $("drawnCards").innerHTML="";
+ $("shuffleStatus").textContent="Toutes les cartes ont été récupérées et mélangées · "+deck.length+" carte(s) dans la pioche.";
+ $("deckStatus").textContent=deck.length+" carte(s) dans la pioche";
 }
 function endRound(){
  roundLimit=Math.max(1,Math.min(10,roundLimit+pendingTime));pendingTime=0;
@@ -315,7 +330,7 @@ $("chooseBuild").addEventListener("click",chooseBuild);
 $("shuffleDeck").addEventListener("click",shuffleDeck);
 $("queueMinus").addEventListener("click",()=>{if(!finished){pendingTime--;renderTime();}});
 $("queuePlus").addEventListener("click",()=>{if(!finished){pendingTime++;renderTime();}});
-$("resetGame").addEventListener("click",()=>{players=[];deck=[...originalDeck];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("nameFields").innerHTML="";$("startGame").disabled=true;});
+$("resetGame").addEventListener("click",()=>{players=[];deck=[...originalDeck];discardPile=[];currentDrawn=[];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("nameFields").innerHTML="";$("startGame").disabled=true;});
 makeNameFields();
 </script>
 </body>
