@@ -173,6 +173,10 @@ label{display:block;color:var(--muted);font:700 .72rem 'DM Sans',sans-serif;lett
    <button id="chooseDraw" class="action-button"><strong>Choix 1</strong><span> Piocher 3 cartes Événement</span></button>
    <button id="chooseBuild" class="action-button"><strong>Choix 2</strong><span>Construire un bâtiment ou un Monument</span></button>
   </div>
+  <div class="small-controls" style="margin-top:14px">
+   <button id="shuffleDeck" class="secondary" type="button">Mélanger la pioche</button>
+  </div>
+  <p id="shuffleStatus" class="status">Mélange les cartes restantes sans relancer la partie.</p>
   <section id="drawPanel" class="hidden" style="margin-top:18px">
    <h2>Choisis une carte parmi les trois</h2>
    <div id="drawnCards" class="cards"></div>
@@ -257,7 +261,7 @@ function renderTime(){
  $("timeMessage").textContent=finished?`Partie terminée à la fin de la manche ${round}.`:`Manche ${round} · fin prévue à la manche ${roundLimit}.`;
  $("pendingMessage").textContent=pendingTime===0?"Aucun effet de temps en attente.":`Effet en attente : ${pendingTime>0?"+":""}${pendingTime} manche(s), appliqué à la fin de la manche.`;
 }
-function render(){renderPlayers();renderTime();$("drawPanel").classList.add("hidden");$("chooseDraw").disabled=finished;$("chooseBuild").disabled=finished;}
+function render(){renderPlayers();renderTime();$("drawPanel").classList.add("hidden");$("chooseDraw").disabled=finished;$("chooseBuild").disabled=finished;$("shuffleDeck").disabled=finished;}
 function finishTurn(){
  $("drawPanel").classList.add("hidden");
  if(playerIndex<players.length-1){playerIndex++;renderPlayers();$("chooseDraw").disabled=false;$("chooseBuild").disabled=false;}
@@ -285,6 +289,18 @@ function drawThree(){
  $("deckStatus").textContent=`${deck.length} carte(s) restante(s) dans la pioche`;
  $("drawPanel").classList.remove("hidden");
 }
+function shuffleDeck(){
+ if(finished)return;
+ for(let i=deck.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+ const message=`Pioche mélangée · ${deck.length} carte(s) restante(s). La partie continue.`;
+ $("shuffleStatus").textContent=message;
+ if(!$("drawPanel").classList.contains("hidden")){
+  $("deckStatus").textContent=`${deck.length} carte(s) restante(s) dans la pioche`;
+ }
+}
 function endRound(){
  roundLimit=Math.max(1,Math.min(10,roundLimit+pendingTime));pendingTime=0;
  if(round>=roundLimit||round>=10){finished=true;}
@@ -296,6 +312,7 @@ $("playerCount").addEventListener("change",makeNameFields);
 $("startGame").addEventListener("click",startGame);
 $("chooseDraw").addEventListener("click",drawThree);
 $("chooseBuild").addEventListener("click",chooseBuild);
+$("shuffleDeck").addEventListener("click",shuffleDeck);
 $("queueMinus").addEventListener("click",()=>{if(!finished){pendingTime--;renderTime();}});
 $("queuePlus").addEventListener("click",()=>{if(!finished){pendingTime++;renderTime();}});
 $("resetGame").addEventListener("click",()=>{players=[];deck=[...originalDeck];playerIndex=0;round=1;roundLimit=10;pendingTime=0;finished=false;$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("nameFields").innerHTML="";$("startGame").disabled=true;});
